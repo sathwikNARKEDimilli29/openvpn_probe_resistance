@@ -1,0 +1,41 @@
+# Example OpenVPN server configuration for use behind the Active Probe Resistance Front Guard
+
+# Bind only to loopback; the front-guard listens publicly and forwards to this port
+local 127.0.0.1
+port 1194
+proto tcp-server
+dev tun
+
+# Basic server-side network configuration
+server 10.8.0.0 255.255.255.0
+topology subnet
+
+# Crypto and TLS basics (uses sample keys included in this repo)
+ca   sample/sample-keys/ca.crt
+cert sample/sample-keys/server.crt
+key  sample/sample-keys/server.key
+dh   sample/sample-keys/ffdhe2048.pem
+
+# Optionally add an extra TLS HMAC wrapper to make probing harder
+# Uncomment if you distribute the matching ta.key to clients
+# tls-crypt sample/sample-keys/ta.key
+
+# Reasonable defaults
+persist-key
+persist-tun
+keepalive 10 120
+user nobody
+group nogroup
+verb 3
+
+# Push typical client routes/DNS as needed (examples commented)
+# push "redirect-gateway def1 bypass-dhcp"
+# push "dhcp-option DNS 1.1.1.1"
+
+# If using mbedTLS or OpenSSL features, set ciphers per your policy
+# data-ciphers AES-256-GCM:AES-128-GCM
+# data-ciphers-fallback AES-256-CBC
+
+# Management interface (optional)
+# management 127.0.0.1 7505
+

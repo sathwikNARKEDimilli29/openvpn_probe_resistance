@@ -20,6 +20,8 @@ Files
 - `contrib/active-probe-resistance/front_guard.py`: Front-guard TCP proxy (Python 3, standard library only).
 - `contrib/active-probe-resistance/settings.json`: Configuration (ports, delays, decoy behavior).
 - `contrib/active-probe-resistance/start_front_guard.ps1`: Convenience launcher for Windows/PowerShell.
+- `contrib/active-probe-resistance/openvpn-server.conf.example`: OpenVPN server config (TCP, loopback-bound) to use behind the guard.
+- `contrib/active-probe-resistance/start_server_and_guard.ps1`: Launches OpenVPN with the example config and the guard.
 - `contrib/active-probe-resistance/test_front_guard.py`: Self-contained tests for the front-guard.
 - `contrib/active-probe-resistance/run_tests.ps1`: PowerShell runner for the tests.
 
@@ -52,6 +54,25 @@ Notes
 - Decoy responses are intentionally simple and timing-jittered. They do not fully implement real protocols.
 - Works for TCP mode only. If you use OpenVPN over UDP, this guard does not apply.
 - Ensure your firewall exposes only the guard’s public port, not the OpenVPN loopback port.
+
+Server Configuration
+--------------------
+
+Use `openvpn-server.conf.example` as a starting point. Key lines that incorporate the active probe resistance design:
+
+- `local 127.0.0.1` — binds OpenVPN to loopback only; probes never reach it directly.
+- `proto tcp-server` — use TCP so the guard can implement delay randomization, decoys, and fragmentation.
+- `port 1194` — backend port (must match `backend_port` in `settings.json`).
+
+Then set the guard’s `settings.json` to a public `listen_host`/`listen_port` (e.g. `0.0.0.0:443`). The guard implements:
+
+- Probe-Delay Randomization — `probe_delay_ms_min/max`.
+- Fake Service Fronting — `fronting_mode` (http/ssh/tls/random).
+- Fragmented Handshake — `fragment_*` options.
+
+Start both with PowerShell:
+
+- `contrib/active-probe-resistance/start_server_and_guard.ps1`
 
 Testing
 -------
