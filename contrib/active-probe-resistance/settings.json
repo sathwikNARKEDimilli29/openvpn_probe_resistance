@@ -1,0 +1,16 @@
+{
+  "listen_host": "0.0.0.0",
+  "listen_port": 443,
+  "backend_host": "127.0.0.1",
+  "backend_port": 1194,
+  "probe_delay_ms_min": 120,
+  "probe_delay_ms_max": 480,
+  "fragment_initial_handshake": true,
+  "fragment_chunk_bytes_min": 16,
+  "fragment_chunk_bytes_max": 96,
+  "fragment_inter_chunk_ms_min": 8,
+  "fragment_inter_chunk_ms_max": 40,
+  "fronting_mode": "random",
+  "log_level": "info"
+}
+
